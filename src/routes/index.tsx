@@ -1,23 +1,48 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import { Button } from "@/components/ui/button";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Pátio RSP — Controle de estacionamento" },
+      {
+        name: "description",
+        content:
+          "Sistema do estacionamento Pátio RSP: registro de placas, fotos dos veículos e cálculo automático das diárias.",
+      },
+      { property: "og:title", content: "Pátio RSP — Controle de estacionamento" },
+      {
+        property: "og:description",
+        content:
+          "Registro de placas, fotos dos veículos e cálculo automático das diárias do Pátio RSP.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main className="flex min-h-screen flex-col bg-primary text-primary-foreground">
+      <div className="hazard h-3 w-full" />
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-6 py-16">
+        <p className="font-display text-sm font-semibold uppercase tracking-[0.3em] text-signal">
+          Estacionamento
+        </p>
+        <h1 className="mt-3 text-7xl font-bold uppercase leading-none sm:text-8xl">Pátio RSP</h1>
+        <p className="mt-6 max-w-md text-lg text-primary-foreground/75">
+          Entrada e saída de veículos por placa, fotos anexadas e diárias calculadas na hora.
+        </p>
+        <div className="mt-10">
+          <Button asChild variant="signal" size="lg" className="h-12 px-10 text-base">
+            <Link to="/patio">Entrar no sistema</Link>
+          </Button>
+        </div>
+      </div>
+      <div className="hazard h-3 w-full" />
+    </main>
   );
 }

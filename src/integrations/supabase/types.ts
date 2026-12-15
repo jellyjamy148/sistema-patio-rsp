@@ -14,16 +14,161 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string
+          id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      settings: {
+        Row: {
+          daily_rate: number
+          id: boolean
+          lot_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          daily_rate?: number
+          id?: boolean
+          lot_name?: string
+        }
+        Update: {
+          daily_rate?: number
+          id?: boolean
+          lot_name?: string
+        }
+        Relationships: []
+      }
+      stay_photos: {
+        Row: {
+          created_at: string
+          id: string
+          path: string
+          stay_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          path: string
+          stay_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          path?: string
+          stay_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stay_photos_stay_id_fkey"
+            columns: ["stay_id"]
+            isOneToOne: false
+            referencedRelation: "stays"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stays: {
+        Row: {
+          amount_due: number | null
+          color: string
+          created_at: string
+          created_by: string
+          customer_name: string
+          customer_phone: string
+          daily_rate: number
+          days_charged: number | null
+          entry_at: string
+          exit_at: string | null
+          id: string
+          notes: string
+          plate: string
+          vehicle_model: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_due?: number | null
+          color?: string
+          created_at?: string
+          created_by?: string
+          customer_name?: string
+          customer_phone?: string
+          daily_rate: number
+          days_charged?: number | null
+          entry_at?: string
+          exit_at?: string | null
+          id?: string
+          notes?: string
+          plate: string
+          vehicle_model?: string
+        }
+        Update: {
+          amount_due?: number | null
+          color?: string
+          created_at?: string
+          created_by?: string
+          customer_name?: string
+          customer_phone?: string
+          daily_rate?: number
+          days_charged?: number | null
+          entry_at?: string
+          exit_at?: string | null
+          id?: string
+          notes?: string
+          plate?: string
+          vehicle_model?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_staff: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "funcionario"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +295,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "funcionario"],
+    },
   },
 } as const

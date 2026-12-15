@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Billing math lives only in `src/lib/billing.ts` (pure functions, covered by `src/test/billing.test.ts`). Why: one tested source for the amount shown and the amount saved.
+- Data access goes through the browser client with RLS; shared query options live in `src/lib/parking.ts`. Why: access is enforced in the database, not per screen.
+- Access is role-based via `user_roles` (`admin`, `funcionario`); the first account becomes admin, others have no access until an admin grants a role. Why: sign-up is open, so data must stay closed by default.
+- Vehicle photos live in the private `vehicle-photos` bucket and are shown through signed URLs. Why: photos are customer data.

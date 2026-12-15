@@ -33,19 +33,14 @@ function AjustesPage() {
     queryKey: ["team"],
     enabled: access.data?.isAdmin === true,
     queryFn: async () => {
-      const [profiles, roles] = await Promise.all([
-        supabase.from("profiles").select("id, email, created_at").order("created_at").limit(200),
-        supabase.from("user_roles").select("user_id, role").limit(500),
-      ]);
-      if (profiles.error) throw profiles.error;
-      if (roles.error) throw roles.error;
-      return profiles.data.map((p) => {
-        const mine = roles.data.filter((r) => r.user_id === p.id).map((r) => r.role);
-        return {
-          ...p,
-          status: mine.includes("admin") ? "admin" : mine.length ? "funcionario" : "pendente",
-        };
-      });
+      const { data, error } = await supabase
+        .from("login_users")
+        .select("id, name, role")
+        .order("sort")
+        .order("name")
+        .limit(100);
+      if (error) throw error;
+      return data;
     },
   });
 
@@ -75,20 +70,6 @@ function AjustesPage() {
     toast.success("Diária atualizada. Vale para as próximas entradas.");
   }
 
-  async function setMember(userId: string, allow: boolean) {
-    setBusy(true);
-    const { error } = allow
-      ? await supabase.from("user_roles").insert({ user_id: userId, role: "funcionario" })
-      : await supabase.from("user_roles").delete().eq("user_id", userId).eq("role", "funcionario");
-    setBusy(false);
-    if (error) {
-      toast.error("Não foi possível alterar o acesso.");
-      return;
-    }
-    await queryClient.invalidateQueries({ queryKey: ["team"] });
-    toast.success(allow ? "Acesso liberado." : "Acesso removido.");
-  }
-
   return (
     <div className="space-y-8">
       <section className="rounded-lg bg-card p-4 shadow-card">
@@ -116,7 +97,7 @@ function AjustesPage() {
       <section className="rounded-lg bg-card p-4 shadow-card">
         <h2 className="text-2xl font-semibold uppercase">Equipe</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Peça ao funcionário para criar uma conta; depois libere o acesso aqui.
+          Estes são os usuários que aparecem na tela de entrada, cada um com a sua senha.
         </p>
         {team.isLoading ? (
           <p className="mt-4 text-sm text-muted-foreground">Carregando…</p>
@@ -124,26 +105,10 @@ function AjustesPage() {
           <ul className="mt-4 divide-y">
             {(team.data ?? []).map((member) => (
               <li key={member.id} className="flex items-center justify-between gap-3 py-3">
-                <div className="min-w-0">
-                  <p className="truncate font-medium">{member.email}</p>
-                  <p className="text-xs uppercase tracking-wider text-muted-foreground">
-                    {member.status === "admin"
-                      ? "Administrador"
-                      : member.status === "funcionario"
-                        ? "Funcionário"
-                        : "Aguardando liberação"}
-                  </p>
-                </div>
-                {member.status === "pendente" && (
-                  <Button variant="signal" size="sm" disabled={busy} onClick={() => setMember(member.id, true)}>
-                    Liberar
-                  </Button>
-                )}
-                {member.status === "funcionario" && (
-                  <Button variant="outline" size="sm" disabled={busy} onClick={() => setMember(member.id, false)}>
-                    Remover
-                  </Button>
-                )}
+                <p className="truncate font-medium">{member.name}</p>
+                <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                  {member.role === "admin" ? "Administrador" : "Funcionário"}
+                </p>
               </li>
             ))}
           </ul>

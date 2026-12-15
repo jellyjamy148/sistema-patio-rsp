@@ -51,6 +51,20 @@ export const accessQuery = queryOptions({
 });
 export const useAccess = () => useQuery(accessQuery);
 
+export const loginUsersQuery = queryOptions({
+  queryKey: ["login-users"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("login_users")
+      .select("id, name")
+      .order("sort")
+      .order("name")
+      .limit(100);
+    if (error) throw error;
+    return data;
+  },
+});
+
 export const dailyRateQuery = queryOptions({
   queryKey: ["daily-rate"],
   queryFn: async () => {

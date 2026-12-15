@@ -14,6 +14,40 @@ export type Database = {
   }
   public: {
     Tables: {
+      login_users: {
+        Row: {
+          failed_attempts: number
+          id: string
+          locked_until: string | null
+          name: string
+          pin_hash: string
+          role: Database["public"]["Enums"]["app_role"]
+          sort: number
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          failed_attempts?: number
+          id?: string
+          locked_until?: string | null
+          name: string
+          pin_hash: string
+          role: Database["public"]["Enums"]["app_role"]
+          sort?: number
+          user_id?: string | null
+        }
+        Update: {
+          failed_attempts?: number
+          id?: string
+          locked_until?: string | null
+          name?: string
+          pin_hash?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          sort?: number
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -158,6 +192,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_login_pin: {
+        Args: { _login_id: string; _pin: string }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

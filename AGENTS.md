@@ -33,5 +33,6 @@ use the editor.
 
 - Billing math lives only in `src/lib/billing.ts` (pure functions, covered by `src/test/billing.test.ts`). Why: one tested source for the amount shown and the amount saved.
 - Data access goes through the browser client with RLS; shared query options live in `src/lib/parking.ts`. Why: access is enforced in the database, not per screen.
-- Access is role-based via `user_roles` (`admin`, `funcionario`); the first account becomes admin, others have no access until an admin grants a role. Why: sign-up is open, so data must stay closed by default.
+- Access is role-based via `user_roles` (`admin`, `funcionario`); people sign in only by picking a fixed entry in `login_users` and typing its password, through the `loginWithPin` server function (`src/lib/login.functions.ts`), which checks the password in the database (`check_login_pin`, with lockout) and issues the session. Why: short passwords must never be checkable from the browser, and nobody outside the fixed list may get an account.
+- `login_users` rows (names, roles, password hashes) are data, added outside migrations with hashed passwords. Why: passwords must not be written into the repository.
 - Vehicle photos live in the private `vehicle-photos` bucket and are shown through signed URLs. Why: photos are customer data.

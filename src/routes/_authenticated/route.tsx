@@ -80,8 +80,7 @@ function AuthenticatedLayout() {
           <div className="mx-auto max-w-md py-16 text-center">
             <h1 className="text-4xl font-bold uppercase">Aguardando liberação</h1>
             <p className="mt-3 text-muted-foreground">
-              Sua conta ({access.data?.email}) foi criada. Peça ao responsável pelo estacionamento
-              para liberar o seu acesso em Ajustes.
+              Esta conta ainda não tem acesso. Peça ao responsável pelo estacionamento para liberar.
             </p>
             <Button className="mt-6" variant="outline" onClick={() => access.refetch()}>
               Já fui liberado

@@ -1,3 +1,4 @@
 # Roadmap
-- [ ] Sistema de estacionamento: login, entrada/saída de veículos por placa, fotos, cálculo de diárias
-- [ ] Diária R$ 8,50, contagem por dia do calendário (com teste)
+- [x] Sistema de estacionamento: login, entrada/saída de veículos por placa, fotos, cálculo de diárias
+- [x] Diária R$ 8,50, contagem por dia do calendário (com teste)
+- [x] Nome Pátio RSP; contas para dono e funcionários vendo os mesmos veículos

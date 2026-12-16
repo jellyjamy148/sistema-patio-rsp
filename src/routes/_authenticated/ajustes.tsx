@@ -105,7 +105,7 @@ function AjustesPage() {
   return (
     <div className="space-y-8">
       <section className="rounded-lg bg-card p-4 shadow-card">
-        <h2 className="text-2xl font-semibold uppercase">Valor da diária</h2>
+        <h2 className="text-xl font-semibold">Valor da diária</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Veículos que já estão no pátio continuam com a diária da entrada.
         </p>
@@ -127,7 +127,7 @@ function AjustesPage() {
       </section>
 
       <section className="rounded-lg bg-card p-4 shadow-card">
-        <h2 className="text-2xl font-semibold uppercase">Equipe</h2>
+        <h2 className="text-xl font-semibold">Equipe</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Estes são os usuários que aparecem na tela de entrada. Você pode mudar o nome e o cargo
           dos demais; o seu próprio só outro administrador muda.

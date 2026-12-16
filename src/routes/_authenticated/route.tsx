@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 
+import { BrazilFlag } from "@/components/brazil-flag";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { LOT_NAME, useAccess } from "@/lib/parking";
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 const navClass =
-  "border-b-4 border-transparent px-1 py-3 font-display text-lg font-semibold uppercase tracking-wide text-primary-foreground/60 data-[status=active]:border-signal data-[status=active]:text-primary-foreground";
+  "-mb-px border-b-2 border-transparent px-1 py-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[status=active]:border-primary data-[status=active]:text-primary";
 
 function AuthenticatedLayout() {
   const queryClient = useQueryClient();
@@ -32,18 +33,15 @@ function AuthenticatedLayout() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="bg-primary text-primary-foreground">
-        <div className="hazard h-2 w-full" />
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 pt-4">
-          <span className="font-display text-3xl font-bold uppercase leading-none">{LOT_NAME}</span>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleSignOut}
-            className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
-          >
-            <LogOut /> Sair
-          </Button>
+      <header className="border-b bg-card">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 pt-4">
+          <span className="font-display text-2xl font-semibold leading-none text-primary">{LOT_NAME}</span>
+          <div className="flex items-center gap-3">
+            <Button variant="ghost" size="sm" onClick={handleSignOut}>
+              <LogOut /> Sair
+            </Button>
+            <BrazilFlag />
+          </div>
         </div>
         <nav className="mx-auto flex max-w-3xl gap-6 px-4 pt-2">
           {access.data?.isStaff && (
@@ -78,7 +76,7 @@ function AuthenticatedLayout() {
           <Outlet />
         ) : (
           <div className="mx-auto max-w-md py-16 text-center">
-            <h1 className="text-4xl font-bold uppercase">Aguardando liberação</h1>
+            <h1 className="text-3xl font-semibold">Aguardando liberação</h1>
             <p className="mt-3 text-muted-foreground">
               Esta conta ainda não tem acesso. Peça ao responsável pelo estacionamento para liberar.
             </p>

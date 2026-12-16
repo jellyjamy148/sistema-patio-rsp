@@ -102,7 +102,7 @@ export function NewEntryDialog({ open, onOpenChange }: { open: boolean; onOpenCh
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="font-display text-3xl uppercase">Registrar entrada</DialogTitle>
+          <DialogTitle className="font-display text-2xl font-semibold">Registrar entrada</DialogTitle>
           <DialogDescription>
             Diária atual: {rate.data !== undefined ? formatMoney(rate.data) : "…"}
           </DialogDescription>

@@ -126,7 +126,7 @@ function StayDetails({ stay, onClose }: { stay: Stay; onClose: () => void }) {
       {stay.notes && <p className="rounded-md bg-secondary p-3 text-sm">{stay.notes}</p>}
 
       <section className="space-y-2">
-        <h3 className="text-xl font-semibold uppercase">Fotos</h3>
+        <h3 className="text-xl font-semibold">Fotos</h3>
         {photos.isLoading ? (
           <p className="text-sm text-muted-foreground">Carregando…</p>
         ) : photos.data?.length ? (
@@ -160,7 +160,7 @@ function StayDetails({ stay, onClose }: { stay: Stay; onClose: () => void }) {
 
       {isOpen ? (
         <section className="space-y-3 rounded-lg border-2 border-foreground p-4">
-          <h3 className="text-xl font-semibold uppercase">Registrar saída</h3>
+          <h3 className="text-xl font-semibold">Registrar saída</h3>
           <div className="space-y-1.5">
             <Label htmlFor="exit">Data e hora da saída</Label>
             <Input id="exit" type="datetime-local" value={exitAt} onChange={(e) => setExitAt(e.target.value)} />

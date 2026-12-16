@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
+import { BrazilFlag } from "@/components/brazil-flag";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -26,15 +27,14 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <main className="flex min-h-screen flex-col bg-primary text-primary-foreground">
-      <div className="hazard h-3 w-full" />
+    <main className="flex min-h-screen flex-col bg-background">
+      <header className="flex justify-end px-6 pt-5">
+        <BrazilFlag />
+      </header>
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-6 py-16">
-        <p className="font-display text-sm font-semibold uppercase tracking-[0.3em] text-signal">
-          Estacionamento
-        </p>
-        <h1 className="mt-3 text-7xl font-bold uppercase leading-none sm:text-8xl">Pátio RSP</h1>
-        <p className="mt-6 max-w-md text-lg text-primary-foreground/75">
-          Entrada e saída de veículos por placa, fotos anexadas e diárias calculadas na hora.
+        <h1 className="text-6xl font-bold leading-none text-primary sm:text-7xl">Pátio RSP</h1>
+        <p className="mt-4 max-w-md text-lg text-muted-foreground">
+          Registro de entrada e saída de carros e cálculo de diária
         </p>
         <div className="mt-10">
           <Button asChild variant="signal" size="lg" className="h-12 px-10 text-base">
@@ -42,7 +42,6 @@ function Index() {
           </Button>
         </div>
       </div>
-      <div className="hazard h-3 w-full" />
     </main>
   );
 }

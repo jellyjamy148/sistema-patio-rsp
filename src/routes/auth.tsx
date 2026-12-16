@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { BrazilFlag } from "@/components/brazil-flag";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -76,16 +77,21 @@ function AuthPage() {
 
   return (
     <main className="flex min-h-screen flex-col bg-background">
-      <div className="hazard h-3 w-full" />
+      <header className="flex justify-end px-6 pt-5">
+        <BrazilFlag />
+      </header>
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-6 py-10">
-        <Link to="/" className="font-display text-sm font-semibold uppercase tracking-[0.3em] text-muted-foreground">
-          {LOT_NAME}
-        </Link>
+        <h1 className="text-5xl font-bold leading-none text-primary sm:text-6xl">
+          <Link to="/">{LOT_NAME}</Link>
+        </h1>
+        <p className="mt-3 text-base text-muted-foreground">
+          Registro de entrada e saída de carros e cálculo de diária
+        </p>
 
         {selected ? (
           <>
-            <h1 className="mt-2 text-5xl font-bold uppercase">{selected.name}</h1>
-            <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+            <h2 className="mt-10 text-2xl font-semibold">{selected.name}</h2>
+            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="pin">Senha</Label>
                 <Input
@@ -106,7 +112,7 @@ function AuthPage() {
             </form>
             <button
               type="button"
-              className="mt-6 inline-flex items-center gap-1.5 self-start text-sm underline underline-offset-4"
+              className="mt-6 inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
               onClick={() => {
                 setSelectedId(null);
                 setPin("");
@@ -117,7 +123,7 @@ function AuthPage() {
           </>
         ) : (
           <>
-            <h1 className="mt-2 text-5xl font-bold uppercase">Quem é você?</h1>
+            <h2 className="mt-10 text-lg font-medium">Selecione um usuário:</h2>
             {users.isLoading ? (
               <p className="mt-8 text-muted-foreground">Carregando…</p>
             ) : users.isError ? (
@@ -128,13 +134,13 @@ function AuthPage() {
                 </Button>
               </div>
             ) : users.data?.length ? (
-              <ul className="mt-8 space-y-3">
+              <ul className="mt-4 space-y-3">
                 {users.data.map((u) => (
                   <li key={u.id}>
                     <Button
                       type="button"
                       variant="outline"
-                      className="h-14 w-full justify-start px-5 font-display text-2xl font-semibold uppercase"
+                      className="h-13 w-full justify-start bg-card px-5 text-lg font-medium"
                       onClick={() => setSelectedId(u.id)}
                     >
                       {u.name}

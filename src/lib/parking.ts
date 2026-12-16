@@ -54,12 +54,7 @@ export const useAccess = () => useQuery(accessQuery);
 export const loginUsersQuery = queryOptions({
   queryKey: ["login-users"],
   queryFn: async () => {
-    const { data, error } = await supabase
-      .from("login_users")
-      .select("id, name")
-      .order("sort")
-      .order("name")
-      .limit(100);
+    const { data, error } = await supabase.rpc("list_login_names");
     if (error) throw error;
     return data;
   },

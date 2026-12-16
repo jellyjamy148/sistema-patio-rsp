@@ -62,6 +62,16 @@ export const loginWithPin = createServerFn({ method: "POST" })
       }
     }
 
+    const stale = await supabaseAdmin
+      .from("user_roles")
+      .delete()
+      .eq("user_id", userId)
+      .neq("role", login.role);
+    if (stale.error) {
+      console.error(stale.error);
+      return { status: "error" };
+    }
+
     const role = await supabaseAdmin
       .from("user_roles")
       .upsert({ user_id: userId, role: login.role }, { onConflict: "user_id,role", ignoreDuplicates: true });

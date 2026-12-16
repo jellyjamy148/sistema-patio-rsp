@@ -4,3 +4,5 @@
 - [x] Nome Pátio RSP; contas para dono e funcionários vendo os mesmos veículos
 - [x] Login por usuários fixos (escolher nome + senha), sem e-mail
 - [x] Cadastrar usuário real: Lenir (administradora)
+- [x] Cadastrar Mauro (administrador), Jéssica e Daniel (funcionários)
+- [x] Cargos: administradores editam nome e cargo dos demais usuários em Ajustes; só eles mudam a diária

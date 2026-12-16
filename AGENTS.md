@@ -35,5 +35,6 @@ use the editor.
 - Data access goes through the browser client with RLS; shared query options live in `src/lib/parking.ts`. Why: access is enforced in the database, not per screen.
 - Access is role-based via `user_roles` (`admin`, `funcionario`); people sign in only by picking a fixed entry in `login_users` and typing its password, through the `loginWithPin` server function (`src/lib/login.functions.ts`), which checks the password in the database (`check_login_pin`, with lockout) and issues the session. Why: short passwords must never be checkable from the browser, and nobody outside the fixed list may get an account.
 - `login_users` is readable only by signed-in staff; the sign-in screen gets the names through the `list_login_names` database function. Why: signed-out visitors must see names only, never the table.
+- Name and role edits of `login_users` go only through the `update_login_user` database function (admin-only, never on oneself), which also syncs `user_roles`. Why: a role change must take effect at once and the last admin cannot demote themselves.
 - `login_users` rows (names, roles, password hashes) are data, added outside migrations with hashed passwords. Why: passwords must not be written into the repository.
 - Vehicle photos live in the private `vehicle-photos` bucket and are shown through signed URLs. Why: photos are customer data.

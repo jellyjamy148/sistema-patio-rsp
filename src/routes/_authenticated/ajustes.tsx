@@ -28,6 +28,9 @@ function AjustesPage() {
   const rate = useQuery(dailyRateQuery);
   const [rateInput, setRateInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editRole, setEditRole] = useState<"admin" | "funcionario">("funcionario");
 
   const team = useQuery({
     queryKey: ["team"],
@@ -35,7 +38,7 @@ function AjustesPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("login_users")
-        .select("id, name, role")
+        .select("id, name, role, user_id")
         .order("sort")
         .order("name")
         .limit(100);
@@ -70,6 +73,35 @@ function AjustesPage() {
     toast.success("Diária atualizada. Vale para as próximas entradas.");
   }
 
+  async function saveMember(e: FormEvent) {
+    e.preventDefault();
+    if (!editingId) return;
+    const name = editName.trim();
+    if (!name) {
+      toast.error("Informe o nome.");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.rpc("update_login_user", {
+      _login_id: editingId,
+      _name: name,
+      _role: editRole,
+    });
+    setBusy(false);
+    if (error) {
+      toast.error(
+        error.code === "23505" ? "Já existe um usuário com esse nome." : "Não foi possível salvar.",
+      );
+      return;
+    }
+    setEditingId(null);
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["team"] }),
+      queryClient.invalidateQueries({ queryKey: ["login-users"] }),
+    ]);
+    toast.success("Usuário atualizado.");
+  }
+
   return (
     <div className="space-y-8">
       <section className="rounded-lg bg-card p-4 shadow-card">
@@ -97,20 +129,89 @@ function AjustesPage() {
       <section className="rounded-lg bg-card p-4 shadow-card">
         <h2 className="text-2xl font-semibold uppercase">Equipe</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Estes são os usuários que aparecem na tela de entrada, cada um com a sua senha.
+          Estes são os usuários que aparecem na tela de entrada. Você pode mudar o nome e o cargo
+          dos demais; o seu próprio só outro administrador muda.
         </p>
         {team.isLoading ? (
           <p className="mt-4 text-sm text-muted-foreground">Carregando…</p>
         ) : (
           <ul className="mt-4 divide-y">
-            {(team.data ?? []).map((member) => (
-              <li key={member.id} className="flex items-center justify-between gap-3 py-3">
-                <p className="truncate font-medium">{member.name}</p>
-                <p className="text-xs uppercase tracking-wider text-muted-foreground">
-                  {member.role === "admin" ? "Administrador" : "Funcionário"}
-                </p>
-              </li>
-            ))}
+            {(team.data ?? []).map((member) => {
+              const isSelf = member.user_id !== null && member.user_id === access.data?.userId;
+              if (editingId === member.id) {
+                return (
+                  <li key={member.id} className="py-3">
+                    <form onSubmit={saveMember} className="space-y-3">
+                      <div className="space-y-1.5">
+                        <Label htmlFor="member-name">Nome</Label>
+                        <Input
+                          id="member-name"
+                          required
+                          maxLength={40}
+                          value={editName}
+                          onChange={(e) => setEditName(e.target.value)}
+                          className="h-11"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="member-role">Cargo</Label>
+                        <select
+                          id="member-role"
+                          value={editRole}
+                          onChange={(e) =>
+                            setEditRole(e.target.value === "admin" ? "admin" : "funcionario")
+                          }
+                          className="h-11 w-full rounded-md border border-input bg-background px-3 text-base"
+                        >
+                          <option value="funcionario">Funcionário</option>
+                          <option value="admin">Administrador</option>
+                        </select>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button type="submit" disabled={busy}>
+                          Salvar
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={busy}
+                          onClick={() => setEditingId(null)}
+                        >
+                          Cancelar
+                        </Button>
+                      </div>
+                    </form>
+                  </li>
+                );
+              }
+              return (
+                <li key={member.id} className="flex items-center justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">
+                      {member.name}
+                      {isSelf && <span className="text-muted-foreground"> (você)</span>}
+                    </p>
+                    <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                      {member.role === "admin" ? "Administrador" : "Funcionário"}
+                    </p>
+                  </div>
+                  {!isSelf && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => {
+                        setEditingId(member.id);
+                        setEditName(member.name);
+                        setEditRole(member.role);
+                      }}
+                    >
+                      Editar
+                    </Button>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

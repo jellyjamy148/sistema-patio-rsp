@@ -211,6 +211,14 @@ export type Database = {
           name: string
         }[]
       }
+      update_login_user: {
+        Args: {
+          _login_id: string
+          _name: string
+          _role: Database["public"]["Enums"]["app_role"]
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "funcionario"

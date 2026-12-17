@@ -3,15 +3,20 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Plus, Search } from "lucide-react";
 import { useState } from "react";
 
+import { ClientBadge, ClientFilter } from "@/components/client-filter";
 import { NewEntryDialog } from "@/components/new-entry-dialog";
 import { StayDialog } from "@/components/stay-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { calculateCharge } from "@/lib/billing";
 import {
+  ALL_CLIENTS,
+  clientName,
+  clientsQuery,
   dailyRateQuery,
   formatDateTime,
   formatMoney,
+  matchesClient,
   normalizePlate,
   openStaysQuery,
 } from "@/lib/parking";
@@ -32,12 +37,16 @@ export const Route = createFileRoute("/_authenticated/patio")({
 function PatioPage() {
   const stays = useQuery(openStaysQuery);
   const rate = useQuery(dailyRateQuery);
+  const clients = useQuery(clientsQuery);
+  const [clientFilter, setClientFilter] = useState(ALL_CLIENTS);
   const [search, setSearch] = useState("");
   const [newOpen, setNewOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const now = new Date();
-  const list = (stays.data ?? []).filter((s) => s.plate.includes(search));
+  const list = (stays.data ?? []).filter(
+    (s) => s.plate.includes(search) && matchesClient(s, clientFilter),
+  );
   const selected = stays.data?.find((s) => s.id === selectedId) ?? null;
 
   return (
@@ -70,13 +79,17 @@ function PatioPage() {
         />
       </div>
 
+      <ClientFilter value={clientFilter} onChange={setClientFilter} />
+
       {stays.isLoading ? (
         <p className="py-10 text-center text-muted-foreground">Carregando…</p>
       ) : stays.isError ? (
         <p className="py-10 text-center text-destructive">Não foi possível carregar os veículos.</p>
       ) : list.length === 0 ? (
         <p className="py-10 text-center text-muted-foreground">
-          {search ? "Nenhuma placa encontrada." : "Nenhum veículo no pátio."}
+          {search || clientFilter !== ALL_CLIENTS
+            ? "Nenhum veículo encontrado."
+            : "Nenhum veículo no pátio."}
         </p>
       ) : (
         <ul className="space-y-3">
@@ -90,7 +103,10 @@ function PatioPage() {
                   className="flex w-full items-center justify-between gap-3 rounded-lg bg-card p-4 text-left shadow-card transition-transform active:scale-[0.99]"
                 >
                   <div className="min-w-0">
-                    <span className="plate text-2xl">{stay.plate}</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="plate text-2xl">{stay.plate}</span>
+                      <ClientBadge name={clientName(clients.data, stay.client_id)} />
+                    </div>
                     <p className="mt-2 truncate text-sm">
                       {[stay.vehicle_model, stay.color].filter(Boolean).join(" · ") || "Sem descrição"}
                     </p>

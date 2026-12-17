@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_DAILY_RATE, calculateCharge, countDailies } from "@/lib/billing";
+import {
+  DEFAULT_DAILY_RATE,
+  calculateCharge,
+  countDailies,
+  monthRange,
+  summarizeClosing,
+} from "@/lib/billing";
 
 const sp = (iso: string) => new Date(`${iso}-03:00`);
 
@@ -26,5 +32,24 @@ describe("cobrança de diárias", () => {
       days: 3,
       amount: 25.5,
     });
+  });
+
+  it("fechamento do mês vai do dia 1 à virada do mês seguinte, no horário do pátio", () => {
+    const { start, end } = monthRange(2026, 12);
+    expect(start).toEqual(sp("2026-12-01T00:00"));
+    expect(end).toEqual(sp("2027-01-01T00:00"));
+    const saida = sp("2026-12-31T23:59");
+    expect(saida >= start && saida < end).toBe(true);
+    expect(sp("2027-01-01T00:00") < end).toBe(false);
+  });
+
+  it("fechamento soma veículos, diárias e valor das estadias do cliente", () => {
+    expect(
+      summarizeClosing([
+        { days_charged: 3, amount_due: 25.5 },
+        { days_charged: 1, amount_due: 8.5 },
+        { days_charged: 2, amount_due: 17 },
+      ]),
+    ).toEqual({ vehicles: 3, days: 6, amount: 51 });
   });
 });

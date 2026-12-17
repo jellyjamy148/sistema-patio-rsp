@@ -15,6 +15,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import {
+  NO_CLIENT,
+  NO_CLIENT_LABEL,
+  clientsQuery,
   dailyRateQuery,
   formatMoney,
   normalizePlate,
@@ -25,6 +28,8 @@ import {
 export function NewEntryDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const queryClient = useQueryClient();
   const rate = useQuery(dailyRateQuery);
+  const clients = useQuery(clientsQuery);
+  const [clientId, setClientId] = useState("");
   const [plate, setPlate] = useState("");
   const [model, setModel] = useState("");
   const [color, setColor] = useState("");
@@ -36,6 +41,7 @@ export function NewEntryDialog({ open, onOpenChange }: { open: boolean; onOpenCh
   const [busy, setBusy] = useState(false);
 
   function reset() {
+    setClientId("");
     setPlate("");
     setModel("");
     setColor("");
@@ -50,6 +56,10 @@ export function NewEntryDialog({ open, onOpenChange }: { open: boolean; onOpenCh
     e.preventDefault();
     if (plate.length < 5) {
       toast.error("Informe a placa completa.");
+      return;
+    }
+    if (!clientId) {
+      toast.error("Selecione o cliente.");
       return;
     }
     const entry = new Date(entryAt);
@@ -69,6 +79,7 @@ export function NewEntryDialog({ open, onOpenChange }: { open: boolean; onOpenCh
           plate,
           vehicle_model: model.trim(),
           color: color.trim(),
+          client_id: clientId === NO_CLIENT ? null : clientId,
           customer_name: customer.trim(),
           customer_phone: phone.trim(),
           notes: notes.trim(),
@@ -121,6 +132,26 @@ export function NewEntryDialog({ open, onOpenChange }: { open: boolean; onOpenCh
               className="h-14 font-display text-3xl font-bold tracking-[0.15em]"
             />
           </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="client">Cliente</Label>
+            <select
+              id="client"
+              required
+              value={clientId}
+              onChange={(e) => setClientId(e.target.value)}
+              className="h-11 w-full rounded-md border border-input bg-background px-3 text-base"
+            >
+              <option value="" disabled>
+                Selecione…
+              </option>
+              {(clients.data ?? []).map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+              <option value={NO_CLIENT}>{NO_CLIENT_LABEL}</option>
+            </select>
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="model">Modelo</Label>
@@ -131,7 +162,7 @@ export function NewEntryDialog({ open, onOpenChange }: { open: boolean; onOpenCh
               <Input id="color" value={color} onChange={(e) => setColor(e.target.value)} maxLength={30} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="customer">Cliente</Label>
+              <Label htmlFor="customer">Responsável</Label>
               <Input id="customer" value={customer} onChange={(e) => setCustomer(e.target.value)} maxLength={80} />
             </div>
             <div className="space-y-1.5">

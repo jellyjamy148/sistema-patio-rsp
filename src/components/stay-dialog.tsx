@@ -15,7 +15,10 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { calculateCharge } from "@/lib/billing";
 import {
+  NO_CLIENT,
+  NO_CLIENT_LABEL,
   PHOTO_BUCKET,
+  clientsQuery,
   formatDateTime,
   formatMoney,
   stayPhotosQuery,
@@ -37,6 +40,7 @@ export function StayDialog({ stay, onClose }: { stay: Stay | null; onClose: () =
 function StayDetails({ stay, onClose }: { stay: Stay; onClose: () => void }) {
   const queryClient = useQueryClient();
   const photos = useQuery(stayPhotosQuery(stay.id));
+  const clients = useQuery(clientsQuery);
   const [exitAt, setExitAt] = useState(() => toLocalInput(new Date()));
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -65,6 +69,21 @@ function StayDetails({ stay, onClose }: { stay: Stay; onClose: () => void }) {
     await queryClient.invalidateQueries({ queryKey: ["stays"] });
     toast.success(`Saída registrada: ${stay.plate} — ${formatMoney(charge.amount)}`);
     onClose();
+  }
+
+  async function handleClientChange(value: string) {
+    setBusy(true);
+    const { error } = await supabase
+      .from("stays")
+      .update({ client_id: value === NO_CLIENT ? null : value })
+      .eq("id", stay.id);
+    setBusy(false);
+    if (error) {
+      toast.error("Não foi possível mudar o cliente.");
+      return;
+    }
+    await queryClient.invalidateQueries({ queryKey: ["stays"] });
+    toast.success("Cliente atualizado.");
   }
 
   async function handleAddPhotos(files: File[]) {
@@ -99,7 +118,7 @@ function StayDetails({ stay, onClose }: { stay: Stay; onClose: () => void }) {
   const details = [
     ["Modelo", stay.vehicle_model],
     ["Cor", stay.color],
-    ["Cliente", stay.customer_name],
+    ["Responsável", stay.customer_name],
     ["Telefone", stay.customer_phone],
     ["Entrada", formatDateTime(stay.entry_at)],
     ["Saída", stay.exit_at ? formatDateTime(stay.exit_at) : ""],
@@ -114,6 +133,24 @@ function StayDetails({ stay, onClose }: { stay: Stay; onClose: () => void }) {
         </DialogTitle>
         <DialogDescription>{isOpen ? "Veículo no pátio" : "Estadia encerrada"}</DialogDescription>
       </DialogHeader>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="stay-client">Cliente</Label>
+        <select
+          id="stay-client"
+          value={stay.client_id ?? NO_CLIENT}
+          disabled={busy}
+          onChange={(e) => void handleClientChange(e.target.value)}
+          className="h-11 w-full rounded-md border border-input bg-background px-3 text-base"
+        >
+          {(clients.data ?? []).map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+          <option value={NO_CLIENT}>{NO_CLIENT_LABEL}</option>
+        </select>
+      </div>
 
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
         {details.map(([label, value]) => (

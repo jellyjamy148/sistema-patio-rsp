@@ -37,4 +37,5 @@ use the editor.
 - `login_users` is readable only by signed-in staff; the sign-in screen gets the names through the `list_login_names` database function. Why: signed-out visitors must see names only, never the table.
 - Name and role edits of `login_users` go only through the `update_login_user` database function (admin-only, never on oneself), which also syncs `user_roles`. Why: a role change must take effect at once and the last admin cannot demote themselves.
 - `login_users` rows (names, roles, password hashes) are data, added outside migrations with hashed passwords. Why: passwords must not be written into the repository.
+- Partner clients are rows in `clients`; a stay points to one through `stays.client_id` (null = walk-in). Monthly closing counts stays by exit date in the lot timezone, with range and totals in `src/lib/billing.ts` and the spreadsheet built in the browser by `src/lib/closing-sheet.ts`. Why: the list on screen and the downloaded sheet must come from the same rows and math.
 - Vehicle photos live in the private `vehicle-photos` bucket and are shown through signed URLs. Why: photos are customer data.

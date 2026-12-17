@@ -52,6 +52,9 @@ function AuthenticatedLayout() {
               <Link to="/historico" className={navClass}>
                 Histórico
               </Link>
+              <Link to="/fechamento" className={navClass}>
+                Fechamento
+              </Link>
               {access.data.isAdmin && (
                 <Link to="/ajustes" className={navClass}>
                   Ajustes

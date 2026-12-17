@@ -3,9 +3,19 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useState } from "react";
 
+import { ClientBadge, ClientFilter } from "@/components/client-filter";
 import { StayDialog } from "@/components/stay-dialog";
 import { Input } from "@/components/ui/input";
-import { closedStaysQuery, formatDateTime, formatMoney, normalizePlate } from "@/lib/parking";
+import {
+  ALL_CLIENTS,
+  clientName,
+  clientsQuery,
+  closedStaysQuery,
+  formatDateTime,
+  formatMoney,
+  matchesClient,
+  normalizePlate,
+} from "@/lib/parking";
 
 export const Route = createFileRoute("/_authenticated/historico")({
   head: () => ({
@@ -22,10 +32,14 @@ export const Route = createFileRoute("/_authenticated/historico")({
 
 function HistoricoPage() {
   const stays = useQuery(closedStaysQuery);
+  const clients = useQuery(clientsQuery);
+  const [clientFilter, setClientFilter] = useState(ALL_CLIENTS);
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const list = (stays.data ?? []).filter((s) => s.plate.includes(search));
+  const list = (stays.data ?? []).filter(
+    (s) => s.plate.includes(search) && matchesClient(s, clientFilter),
+  );
   const total = list.reduce((sum, s) => sum + Number(s.amount_due ?? 0), 0);
   const selected = stays.data?.find((s) => s.id === selectedId) ?? null;
 
@@ -49,6 +63,8 @@ function HistoricoPage() {
         />
       </div>
 
+      <ClientFilter value={clientFilter} onChange={setClientFilter} />
+
       {stays.isLoading ? (
         <p className="py-10 text-center text-muted-foreground">Carregando…</p>
       ) : stays.isError ? (
@@ -65,7 +81,10 @@ function HistoricoPage() {
                 className="flex w-full items-center justify-between gap-3 rounded-lg bg-card p-4 text-left shadow-card"
               >
                 <div className="min-w-0">
-                  <span className="plate text-xl">{stay.plate}</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="plate text-xl">{stay.plate}</span>
+                    <ClientBadge name={clientName(clients.data, stay.client_id)} />
+                  </div>
                   <p className="mt-2 text-xs text-muted-foreground">
                     {formatDateTime(stay.entry_at)} → {stay.exit_at ? formatDateTime(stay.exit_at) : ""}
                   </p>

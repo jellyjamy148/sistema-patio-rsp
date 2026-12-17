@@ -2,13 +2,25 @@ import { queryOptions, useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
-import { DEFAULT_DAILY_RATE, LOT_TIMEZONE } from "@/lib/billing";
+import { DEFAULT_DAILY_RATE, LOT_TIMEZONE, monthRange } from "@/lib/billing";
 
 export const LOT_NAME = "Pátio RSP";
 export const PHOTO_BUCKET = "vehicle-photos";
 
 export type Stay = Tables<"stays">;
 export type StayPhoto = Tables<"stay_photos">;
+export type Client = Tables<"clients">;
+
+/** Filtro de cliente nas listas: todos, sem cliente (avulso) ou o id de um cliente. */
+export const ALL_CLIENTS = "all";
+export const NO_CLIENT = "none";
+export const NO_CLIENT_LABEL = "Avulso";
+
+export const matchesClient = (stay: Pick<Stay, "client_id">, filter: string) =>
+  filter === ALL_CLIENTS || (filter === NO_CLIENT ? stay.client_id === null : stay.client_id === filter);
+
+export const clientName = (clients: Client[] | undefined, id: string | null) =>
+  id === null ? "" : (clients?.find((c) => c.id === id)?.name ?? "");
 
 const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 export const formatMoney = (value: number) => money.format(value);
@@ -68,6 +80,47 @@ export const dailyRateQuery = queryOptions({
     return data ? Number(data.daily_rate) : DEFAULT_DAILY_RATE;
   },
 });
+
+export const clientsQuery = queryOptions({
+  queryKey: ["clients"],
+  staleTime: 5 * 60_000,
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("clients")
+      .select("*")
+      .order("sort")
+      .order("name")
+      .limit(200);
+    if (error) throw error;
+    return data;
+  },
+});
+
+/** Estadias encerradas de um cliente com saída dentro do mês (todas as páginas). */
+export const closingQuery = (clientFilter: string, year: number, month: number) =>
+  queryOptions({
+    queryKey: ["stays", "closing", clientFilter, year, month],
+    queryFn: async () => {
+      const { start, end } = monthRange(year, month);
+      const all: Stay[] = [];
+      for (;;) {
+        let query = supabase
+          .from("stays")
+          .select("*")
+          .gte("exit_at", start.toISOString())
+          .lt("exit_at", end.toISOString());
+        query =
+          clientFilter === NO_CLIENT ? query.is("client_id", null) : query.eq("client_id", clientFilter);
+        const { data, error } = await query
+          .order("exit_at")
+          .order("id")
+          .range(all.length, all.length + 499);
+        if (error) throw error;
+        all.push(...data);
+        if (data.length === 0 || data.length < 500) return all;
+      }
+    },
+  });
 
 export const openStaysQuery = queryOptions({
   queryKey: ["stays", "open"],

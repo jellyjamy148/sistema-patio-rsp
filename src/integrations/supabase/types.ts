@@ -14,6 +14,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      clients: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          sort: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          sort?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          sort?: number
+        }
+        Relationships: []
+      }
       login_users: {
         Row: {
           failed_attempts: number
@@ -119,6 +141,7 @@ export type Database = {
       stays: {
         Row: {
           amount_due: number | null
+          client_id: string | null
           color: string
           created_at: string
           created_by: string
@@ -136,6 +159,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount_due?: number | null
+          client_id?: string | null
           color?: string
           created_at?: string
           created_by?: string
@@ -152,6 +176,7 @@ export type Database = {
         }
         Update: {
           amount_due?: number | null
+          client_id?: string | null
           color?: string
           created_at?: string
           created_by?: string
@@ -166,7 +191,15 @@ export type Database = {
           plate?: string
           vehicle_model?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "stays_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {

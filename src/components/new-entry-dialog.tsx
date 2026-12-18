@@ -102,8 +102,15 @@ export function NewEntryDialog({ open, onOpenChange }: { open: boolean; onOpenCh
       else toast.success(`Entrada registrada: ${plate}`);
       reset();
       onOpenChange(false);
-    } catch {
-      toast.error("Não foi possível registrar a entrada.");
+    } catch (err) {
+      // 23505: o banco recusa uma segunda entrada em aberto para a mesma placa.
+      const duplicate = typeof err === "object" && err !== null && "code" in err && err.code === "23505";
+      if (duplicate) await queryClient.invalidateQueries({ queryKey: ["stays"] });
+      toast.error(
+        duplicate
+          ? `A placa ${plate} já está no pátio. Registre a saída antes de uma nova entrada.`
+          : "Não foi possível registrar a entrada.",
+      );
     } finally {
       setBusy(false);
     }

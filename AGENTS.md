@@ -39,3 +39,4 @@ use the editor.
 - `login_users` rows (names, roles, password hashes) are data, added outside migrations with hashed passwords. Why: passwords must not be written into the repository.
 - Partner clients are rows in `clients`; a stay points to one through `stays.client_id` (null = walk-in). Monthly closing counts stays by exit date in the lot timezone, with range and totals in `src/lib/billing.ts` and the spreadsheet built in the browser by `src/lib/closing-sheet.ts`. Why: the list on screen and the downloaded sheet must come from the same rows and math.
 - Vehicle photos live in the private `vehicle-photos` bucket and are shown through signed URLs. Why: photos are customer data.
+- One open stay per plate is enforced by a partial unique index on `stays` (`exit_at is null`); the entry form only translates the conflict error. Why: two people registering at once must not create a duplicate, which a check in the browser cannot prevent.

@@ -8,3 +8,4 @@
 - [x] Clientes RAC, Zarp e GF: escolher na entrada, filtrar no Pátio e Histórico
 - [x] Fechamento mensal por cliente com planilha Excel
 - [x] Cargos: administradores editam nome e cargo dos demais usuários em Ajustes; só eles mudam a diária
+- [x] Bloquear entrada de placa que já está no pátio; opção de cliente "Sem SS"

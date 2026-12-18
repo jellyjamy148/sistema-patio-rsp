@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX stays_open_plate_unique ON public.stays (plate) WHERE exit_at IS NULL;

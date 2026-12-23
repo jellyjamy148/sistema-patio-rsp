@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { LOT_TIMEZONE, summarizeClosing } from "@/lib/billing";
+import { LOT_TIMEZONE, monthlyClosingStays, summarizeClosing } from "@/lib/billing";
 import { buildClosingSheet, deliverFile } from "@/lib/closing-sheet";
 import {
   NO_CLIENT,
@@ -29,6 +29,8 @@ export const Route = createFileRoute("/_authenticated/fechamento")({
         content: "Fechamento mensal das diárias por cliente, com planilha Excel.",
       },
       { name: "robots", content: "noindex" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: FechamentoPage,
@@ -56,7 +58,7 @@ function FechamentoPage() {
     enabled: selectedClient !== "" && monthValid,
   });
 
-  const stays = closing.data ?? [];
+  const stays = monthValid ? monthlyClosingStays(closing.data ?? [], year, monthNumber) : [];
   const totals = summarizeClosing(stays);
   const clientLabel =
     selectedClient === NO_CLIENT
@@ -107,6 +109,11 @@ function FechamentoPage() {
         </div>
       </div>
 
+      <p className="text-sm text-muted-foreground">
+        Apenas as diárias de {monthLabel}, incluindo carros ainda no pátio. No mês atual,
+        o cálculo vai até hoje; nos meses encerrados, até o último dia do mês ou a saída.
+      </p>
+
       <div className="grid grid-cols-3 gap-3">
         <div className="rounded-lg bg-card p-4 shadow-card">
           <p className="text-xs uppercase tracking-wider text-muted-foreground">Veículos</p>
@@ -145,7 +152,7 @@ function FechamentoPage() {
         <p className="py-10 text-center text-destructive">Não foi possível carregar o fechamento.</p>
       ) : stays.length === 0 ? (
         <p className="py-10 text-center text-muted-foreground">
-          Nenhuma saída de {clientLabel} em {monthLabel}.
+          Nenhuma diária de {clientLabel} em {monthLabel}.
         </p>
       ) : (
         <ul className="space-y-3">
@@ -157,15 +164,15 @@ function FechamentoPage() {
               <div className="min-w-0">
                 <span className="plate text-xl">{stay.plate}</span>
                 <p className="mt-2 text-xs text-muted-foreground">
-                  {formatDateTime(stay.entry_at)} → {stay.exit_at ? formatDateTime(stay.exit_at) : ""}
+                  {formatDateTime(stay.entry_at)} → {stay.exit_at ? formatDateTime(stay.exit_at) : "Ainda no pátio"}
                 </p>
               </div>
               <div className="shrink-0 text-right">
                 <p className="font-display text-2xl font-bold leading-none">
-                  {formatMoney(Number(stay.amount_due ?? 0))}
+                  {formatMoney(stay.closing_amount)}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {stay.days_charged} × {formatMoney(Number(stay.daily_rate))}
+                  {stay.closing_days} diárias no mês × {formatMoney(Number(stay.daily_rate))}
                 </p>
               </div>
             </li>

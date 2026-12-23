@@ -9,3 +9,4 @@
 - [x] Fechamento mensal por cliente com planilha Excel
 - [x] Cargos: administradores editam nome e cargo dos demais usuários em Ajustes; só eles mudam a diária
 - [x] Bloquear entrada de placa que já está no pátio; opção de cliente "Sem SS"
+- [ ] Dividir as diárias por mês no fechamento e no Excel, incluindo carros ainda no pátio; conferir os cálculos e o download

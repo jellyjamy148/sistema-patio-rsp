@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_DAILY_RATE,
   calculateCharge,
+  calculateMonthlyCharge,
   countDailies,
+  monthlyClosingStays,
   monthRange,
   summarizeClosing,
 } from "@/lib/billing";
@@ -46,9 +48,9 @@ describe("cobrança de diárias", () => {
   it("fechamento soma veículos, diárias e valor das estadias do cliente", () => {
     expect(
       summarizeClosing([
-        { days_charged: 3, amount_due: 25.5 },
-        { days_charged: 1, amount_due: 8.5 },
-        { days_charged: 2, amount_due: 17 },
+        { closing_days: 3, closing_amount: 25.5 },
+        { closing_days: 1, closing_amount: 8.5 },
+        { closing_days: 2, closing_amount: 17 },
       ]),
     ).toEqual({ vehicles: 3, days: 6, amount: 51 });
   });

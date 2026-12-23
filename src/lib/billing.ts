@@ -32,11 +32,57 @@ export function monthRange(year: number, month: number): { start: Date; end: Dat
   return { start: new Date(iso(year, month)), end: new Date(iso(next.y, next.m)) };
 }
 
-/** Fechamento: soma veículos, diárias e valor das estadias já encerradas. */
-export function summarizeClosing(
-  stays: ReadonlyArray<{ days_charged: number | null; amount_due: number | null }>,
+/** Somente os dias do mês selecionado, incluindo estadias abertas, sem dias futuros. */
+export function calculateMonthlyCharge(
+  entry: Date,
+  exit: Date | null,
+  dailyRate: number,
+  year: number,
+  month: number,
+  now: Date = new Date(),
 ) {
-  const days = stays.reduce((sum, s) => sum + (s.days_charged ?? 0), 0);
-  const cents = stays.reduce((sum, s) => sum + Math.round(Number(s.amount_due ?? 0) * 100), 0);
+  const { start, end } = monthRange(year, month);
+  const firstDay = Math.max(dayNumber(entry), dayNumber(start));
+  const lastDay = Math.min(
+    exit ? dayNumber(exit) : dayNumber(now),
+    dayNumber(now),
+    dayNumber(end) - 1,
+  );
+  const days = Math.max(0, lastDay - firstDay + 1);
+  return { days, amount: Math.round(days * dailyRate * 100) / 100 };
+}
+
+type ClosingSource = { entry_at: string; exit_at: string | null; daily_rate: number };
+export type MonthlyClosingStay<T extends ClosingSource = ClosingSource> = T & {
+  closing_days: number;
+  closing_amount: number;
+};
+
+/** Projeção para tela e planilha: preserva os valores originais da estadia. */
+export function monthlyClosingStays<T extends ClosingSource>(
+  stays: ReadonlyArray<T>,
+  year: number,
+  month: number,
+  now: Date = new Date(),
+): MonthlyClosingStay<T>[] {
+  return stays.map((stay) => {
+    const charge = calculateMonthlyCharge(
+      new Date(stay.entry_at),
+      stay.exit_at ? new Date(stay.exit_at) : null,
+      Number(stay.daily_rate),
+      year,
+      month,
+      now,
+    );
+    return { ...stay, closing_days: charge.days, closing_amount: charge.amount };
+  }).filter((stay) => stay.closing_days > 0);
+}
+
+/** Fechamento: soma apenas as diárias e os valores do mês selecionado. */
+export function summarizeClosing(
+  stays: ReadonlyArray<{ closing_days: number; closing_amount: number }>,
+) {
+  const days = stays.reduce((sum, s) => sum + s.closing_days, 0);
+  const cents = stays.reduce((sum, s) => sum + Math.round(s.closing_amount * 100), 0);
   return { vehicles: stays.length, days, amount: cents / 100 };
 }

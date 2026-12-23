@@ -96,7 +96,7 @@ export const clientsQuery = queryOptions({
   },
 });
 
-/** Estadias encerradas de um cliente com saída dentro do mês (todas as páginas). */
+/** Estadias presentes no mês, abertas ou encerradas (todas as páginas). */
 export const closingQuery = (clientFilter: string, year: number, month: number) =>
   queryOptions({
     queryKey: ["stays", "closing", clientFilter, year, month],
@@ -107,17 +107,17 @@ export const closingQuery = (clientFilter: string, year: number, month: number) 
         let query = supabase
           .from("stays")
           .select("*")
-          .gte("exit_at", start.toISOString())
-          .lt("exit_at", end.toISOString());
+          .lt("entry_at", end.toISOString())
+          .or(`exit_at.is.null,exit_at.gte.${start.toISOString()}`);
         query =
           clientFilter === NO_CLIENT ? query.is("client_id", null) : query.eq("client_id", clientFilter);
         const { data, error } = await query
-          .order("exit_at")
+          .order("entry_at")
           .order("id")
           .range(all.length, all.length + 499);
         if (error) throw error;
         all.push(...data);
-        if (data.length === 0 || data.length < 500) return all;
+        if (data.length === 0) return all;
       }
     },
   });

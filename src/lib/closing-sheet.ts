@@ -1,20 +1,20 @@
 import type { Row } from "write-excel-file/browser";
 
-import { summarizeClosing } from "@/lib/billing";
+import { summarizeClosing, type MonthlyClosingStay } from "@/lib/billing";
 import { formatDateTime, type Stay } from "@/lib/parking";
 
 const MONEY = "#,##0.00";
 const HEAD = { fontWeight: "bold", backgroundColor: "#DDE7DF" } as const;
 
 /** Planilha .xlsx do fechamento mensal de um cliente. */
-export async function buildClosingSheet(stays: Stay[], clientLabel: string, monthLabel: string) {
+export async function buildClosingSheet(stays: MonthlyClosingStay<Stay>[], clientLabel: string, monthLabel: string) {
   const { default: writeXlsxFile } = await import("write-excel-file/browser");
   const totals = summarizeClosing(stays);
   const rows: Row[] = [
     [{ value: `Fechamento — ${clientLabel}`, fontWeight: "bold", fontSize: 14 }],
     [{ value: `Pátio RSP · ${monthLabel}` }],
     [],
-    ["Placa", "Modelo", "Cor", "Entrada", "Saída", "Diárias", "Valor da diária (R$)", "Subtotal (R$)"].map(
+    ["Placa", "Modelo", "Cor", "Entrada", "Saída", "Diárias no mês", "Valor da diária (R$)", "Subtotal do mês (R$)"].map(
       (value) => ({ value, ...HEAD }),
     ),
     ...stays.map((s): Row => [
@@ -22,10 +22,10 @@ export async function buildClosingSheet(stays: Stay[], clientLabel: string, mont
       s.vehicle_model,
       s.color,
       formatDateTime(s.entry_at),
-      s.exit_at ? formatDateTime(s.exit_at) : "",
-      { value: s.days_charged ?? 0, type: Number },
+      s.exit_at ? formatDateTime(s.exit_at) : "Ainda no pátio",
+      { value: s.closing_days, type: Number },
       { value: Number(s.daily_rate), type: Number, format: MONEY },
-      { value: Number(s.amount_due ?? 0), type: Number, format: MONEY },
+      { value: s.closing_amount, type: Number, format: MONEY },
     ]),
     [
       { value: "Total geral", fontWeight: "bold" },
@@ -40,7 +40,7 @@ export async function buildClosingSheet(stays: Stay[], clientLabel: string, mont
   ];
   return writeXlsxFile(rows, {
     sheet: "Fechamento",
-    columns: [12, 22, 14, 18, 18, 10, 20, 16].map((width) => ({ width })),
+    columns: [12, 22, 14, 18, 18, 16, 20, 22].map((width) => ({ width })),
   }).toBlob();
 }
 
